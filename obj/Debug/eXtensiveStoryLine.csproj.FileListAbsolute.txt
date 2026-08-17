@@ -1,0 +1,11 @@
+D:\SteamApp\steamapps\common\Aliya\BepInEx\plugins\eXtensiveStoryLine.dll
+D:\SteamApp\steamapps\common\Aliya\BepInEx\plugins\eXtensiveStoryLine.pdb
+F:\Ahead_CodeProjects\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.csproj.AssemblyReference.cache
+F:\Ahead_CodeProjects\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.csproj.CoreCompileInputs.cache
+F:\Ahead_CodeProjects\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.dll
+F:\Ahead_CodeProjects\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.pdb
+F:\Ahead_CodeProjects\eXtensiveStoryLine\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.csproj.AssemblyReference.cache
+F:\Ahead_CodeProjects\eXtensiveStoryLine\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.csproj.CoreCompileInputs.cache
+F:\Ahead_CodeProjects\eXtensiveStoryLine\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.dll
+F:\Ahead_CodeProjects\eXtensiveStoryLine\eXtensiveStoryLine\obj\Debug\eXtensiveStoryLine.pdb
+F:\Ahead_CodeProjects\eXtensiveStoryLine\eXtensiveStoryLine\obj\Debug\eXtensiv.B80C15E0.Up2Date
