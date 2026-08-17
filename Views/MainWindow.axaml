@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ExlStoryLineEditor.ViewModels"
+        xmlns:v="using:ExlStoryLineEditor.Views.NodeEditor"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="760"
+        x:Class="ExlStoryLineEditor.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="ExlStoryLineEditor — 剧情蓝图编辑器"
+        MinWidth="960" MinHeight="600"
+        Background="#282A36">
+
+    <v:NodeEditorView DataContext="{Binding Editor}"/>
+</Window>

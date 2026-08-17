@@ -1,0 +1,186 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ExlStoryLineEditor.ViewModels.NodeEditor"
+             xmlns:ctl="using:ExlStoryLineEditor.Controls"
+             xmlns:view="using:ExlStoryLineEditor.Views.NodeEditor"
+             xmlns:c="using:ExlStoryLineEditor.Converters"
+             x:Class="ExlStoryLineEditor.Views.NodeEditor.NodeEditorView"
+             x:DataType="vm:NodeEditorViewModel">
+    <Design.DataContext>
+        <vm:NodeEditorViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="220,*,280">
+
+        <!-- ============= 顶部工具栏 ============= -->
+        <Menu Grid.Row="0" Grid.ColumnSpan="3" Background="#1E1F28" x:Name="TopMenu">
+            <MenuItem Header="文件(_F)">
+                <MenuItem Header="打开 JSON..." Click="LoadJson_Click" InputGesture="Ctrl+O"/>
+                <MenuItem Header="保存 JSON" Click="SaveJson_Click" InputGesture="Ctrl+S"/>
+                <MenuItem Header="另存为 JSON..." Click="SaveAsJson_Click"/>
+                <Separator/>
+                <MenuItem Header="清空画布" Click="ClearAll_Click"/>
+            </MenuItem>
+            <MenuItem Header="编辑(_E)">
+                <MenuItem Header="删除选中节点" Click="DeleteNode_Click" InputGesture="Delete"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- ============= 状态栏 ============= -->
+        <Grid Grid.Row="1" Grid.ColumnSpan="3" Background="#18191F" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#99A" FontSize="12" Margin="8,4"/>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ZoomPercent, StringFormat='缩放: {0:F1}%'}"
+                       Foreground="#CCD" FontSize="12" Margin="0,4,16,0"/>
+        </Grid>
+
+        <!-- ============= 左侧：工具箱 ============= -->
+        <Border Grid.Row="2" Grid.Column="0" Background="#22242E" BorderBrush="#111" BorderThickness="0,0,1,0">
+            <ScrollViewer>
+                <StackPanel Margin="10">
+                    <TextBlock Text="节点工具箱" Foreground="White" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+                    <TextBlock Text="添加节点（点击在画布上创建）:" Foreground="#CCD" FontSize="11" Margin="0,0,0,10"/>
+
+                    <Button Content="💬 Aliya消息" Tag="AliyaMessage" Click="AddNode_Click"
+                            Background="#1D7FDE" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+                    <Button Content="📋 玩家选择" Tag="PlayerChoice" Click="AddNode_Click"
+                            Background="#A34BBE" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+                    <Button Content="❓ 条件判断 If" Tag="If" Click="AddNode_Click"
+                            Background="#D17A17" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+                    <Button Content="✏️ 写入变量" Tag="WriteVariable" Click="AddNode_Click"
+                            Background="#339966" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+                    <Button Content="❤️ 设置心率" Tag="SetHeartRate" Click="AddNode_Click"
+                            Background="#C13A53" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+                    <Button Content="🎵 切换 BGM" Tag="ChangeBGM" Click="AddNode_Click"
+                            Background="#5E68C9" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,4"/>
+                    <TextBlock Text="音乐的ID有：背景、追逐、结局、沙滩、休憩、八音盒、金唱片、神秘电台、NASA。如果选择的ID不存在则会在模组路径的目录里寻找名称为选择ID.mp3的音乐文件"
+                               Foreground="#99A" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <Button Content="⏱️ 等待时间" Tag="WaitTime" Click="AddNode_Click"
+                            Background="#446655" Foreground="White"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            CornerRadius="4" HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"/>
+
+                    <Separator Margin="0,10,0,0"/>
+                    <TextBlock Text="操作提示" Foreground="White" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
+                    <TextBlock Foreground="#99A" FontSize="11" TextWrapping="Wrap">
+• 滚轮：以鼠标为锚点缩放画布&#10;
+• 中键 / 右键拖拽：平移画布&#10;
+• 拖拽节点标题栏：移动节点&#10;
+• 左键按住输出端口（橙色）→ 拖到输入端口（蓝色）：创建连线&#10;
+• 右键点击端口（橙色/蓝色）：删除该端口上的连线&#10;
+• Delete：删除选中节点&#10;
+• Ctrl+S：保存 JSON
+                    </TextBlock>
+
+                    <Separator Margin="0,10,0,0"/>
+                    <TextBlock Text="剧情元数据" Foreground="White" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"/>
+                    <StackPanel>
+                        <TextBlock Text="剧情名称:" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding Metadata.Name, Mode=TwoWay}" Background="#2D2F3A" Foreground="White" Margin="0,0,0,4"/>
+                        <TextBlock Text="作者名:" Foreground="#CCD" FontSize="11" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding Metadata.Author.Name, Mode=TwoWay}" Background="#2D2F3A" Foreground="White" Margin="0,0,0,4"/>
+                        <TextBlock Text="作者联系方式:" Foreground="#CCD" FontSize="11" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding Metadata.Author.Contact, Mode=TwoWay}" Background="#2D2F3A" Foreground="White" Margin="0,0,0,4"/>
+                        <TextBlock Text="插入: FlowchartName" Foreground="#CCD" FontSize="11" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding Metadata.InsertInfo.FlowchartName, Mode=TwoWay}" Background="#2D2F3A" Foreground="White" Margin="0,0,0,4"/>
+                        <TextBlock Text="插入: FlowchartNodeId" Foreground="#CCD" FontSize="11" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding Metadata.InsertInfo.FlowchartNodeId, Mode=TwoWay}" Background="#2D2F3A" Foreground="White" Margin="0,0,0,4"/>
+                        <TextBlock Text="起始节点ID:" Foreground="#CCD" FontSize="11" Margin="0,4,0,2"/>
+                        <TextBox Text="{Binding Metadata.InsertInfo.StoryStartNodeId, Mode=TwoWay}" Background="#2D2F3A" Foreground="White"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ============= 右侧：画布 ============= -->
+        <ctl:ZoomableCanvas x:Name="Zoom" Grid.Row="2" Grid.Column="1"
+                            Focusable="True"
+                            Zoom="{Binding Zoom, Mode=TwoWay}"
+                            OffsetX="{Binding PanOffset.X, Mode=TwoWay}"
+                            OffsetY="{Binding PanOffset.Y, Mode=TwoWay}">
+            <Grid Width="4000" Height="4000" Background="Transparent">
+                <!-- 背景网格点（简化为纯色，避免 Avalonia VisualBrush 平铺语法差异） -->
+                <Rectangle Fill="#252830"/>
+
+                <Canvas x:Name="InnerCanvas" Background="Transparent" ZIndex="0"
+                        Width="4000" Height="4000">
+                    <!-- 节点层由代码-behind 直接将 NodeView 作为 InnerCanvas 子元素管理，
+                         避免 ItemsControl + ItemsPanel Canvas 嵌套导致的层级坐标错位问题。
+                         ConnectionLayer 保持在节点之下。 -->
+                    <view:ConnectionLayer x:Name="ConnLayer"
+                                          Width="4000" Height="4000"
+                                          Connections="{Binding Connections}"
+                                          IsDrawingPending="{Binding IsDrawingConnection}"
+                                          PendingStart="{Binding PendingStartPoint}"
+                                          PendingEnd="{Binding PendingEndPoint}"
+                                          ZIndex="1"/>
+                    <!-- NodeView 实例在代码中以 ZIndex >= 2 动态插入此处。 -->
+                </Canvas>
+            </Grid>
+        </ctl:ZoomableCanvas>
+
+        <!-- ============= 右侧：默认变量编辑器 / 预览器 ============= -->
+        <Border Grid.Row="2" Grid.Column="2" Background="#22242E" BorderBrush="#111" BorderThickness="1,0,0,0">
+            <ScrollViewer>
+                <StackPanel Margin="10">
+                    <TextBlock Text="默认变量" Foreground="White" FontWeight="Bold" FontSize="14" Margin="0,0,0,4"/>
+                    <TextBlock Text="节点执行前已存在的变量（游戏保存前的默认值）。引用语法：{{变量名}}"
+                               Foreground="#99A" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="使用{{ValueName}}可以将文本替换为名字为ValueName的变量的值，其中PlayerName是已经存在的变量，表示玩家名字"
+                               Foreground="#99A" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                    <ItemsControl ItemsSource="{Binding Metadata.Variables}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="*,24" Margin="0,0,0,2">
+                                        <TextBox Grid.Column="0" Text="{Binding Name, Mode=TwoWay}"
+                                                 Background="#2D2F3A" Foreground="White"
+                                                 Watermark="变量名"/>
+                                        <Button Grid.Column="1" Content="-"
+                                                Margin="4,0,0,0" Padding="2,0"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveVariableCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="80,*" Margin="0,0,0,0">
+                                        <ComboBox Grid.Column="0" SelectedItem="{Binding Type, Mode=TwoWay}"
+                                                  ItemsSource="{Binding $parent[ItemsControl].DataContext.VariableTypeOptions}"
+                                                  Background="#2D2F3A" Foreground="White"
+                                                  Padding="4,2"/>
+                                        <TextBox Grid.Column="1" Text="{Binding DefaultText, Mode=TwoWay}"
+                                                 Background="#2D2F3A" Foreground="White"
+                                                 Watermark="默认值" Margin="4,0,0,0"/>
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Content="＋ 添加变量"
+                            Command="{Binding AddVariableCommand}"
+                            HorizontalAlignment="Left" FontSize="11"
+                            Margin="0,2,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

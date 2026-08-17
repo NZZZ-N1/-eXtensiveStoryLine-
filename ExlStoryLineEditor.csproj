@@ -1,0 +1,56 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- ========== 显式声明所有 .axaml 为 AvaloniaXaml ==========
+       避免默认 EnableDefaultItems glob 被 <AvaloniaResource Include="Assets\**"/> 或
+       其他 ItemGroup 覆盖，导致 "No precompiled XAML found"。 -->
+  <ItemGroup>
+    <!-- 禁止默认项自动包含 .axaml，我们自己精确声明（Avalonia XAML 编译器只处理 AvaloniaXaml 类型） -->
+    <AvaloniaXaml Remove="**\*.axaml" />
+    <AvaloniaResource Remove="**\*.axaml" />
+    <None Remove="**\*.axaml" />
+    <Page Remove="**\*.axaml" />
+
+    <AvaloniaXaml Include="App.axaml" SubType="Designer" Link="App.axaml" />
+    <AvaloniaXaml Include="Views\MainWindow.axaml" SubType="Designer" Link="Views\MainWindow.axaml" />
+    <AvaloniaXaml Include="Views\NodeEditor\NodeEditorView.axaml" SubType="Designer" Link="Views\NodeEditor\NodeEditorView.axaml" />
+    <AvaloniaXaml Include="Views\NodeEditor\NodeView.axaml" SubType="Designer" Link="Views\NodeEditor\NodeView.axaml" />
+
+    <!-- SDK 默认会把 **\*.cs 设为 Compile，这里用 Update 仅追加 DependentUpon 元数据 -->
+    <Compile Update="App.axaml.cs" DependentUpon="App.axaml" SubType="Code" />
+    <Compile Update="Views\MainWindow.axaml.cs" DependentUpon="MainWindow.axaml" SubType="Code" />
+    <Compile Update="Views\NodeEditor\NodeEditorView.axaml.cs" DependentUpon="NodeEditorView.axaml" SubType="Code" />
+    <Compile Update="Views\NodeEditor\NodeView.axaml.cs" DependentUpon="NodeView.axaml" SubType="Code" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.4" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.4">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Avalonia.ReactiveUI" Version="11.3.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- 强制每次构建都重新生成 Avalonia resources，避免增量构建跳过导致 XAML 未编译 -->
+  <Target Name="ForceCleanAvaloniaResources" BeforeTargets="AddAvaloniaResources;GenerateAvaloniaResources">
+    <Delete Files="$(IntermediateOutputPath)/Avalonia/resources" Condition="Exists('$(IntermediateOutputPath)/Avalonia/resources')" />
+    <Delete Files="$(IntermediateOutputPath)/Avalonia/Resources.Inputs.cache" Condition="Exists('$(IntermediateOutputPath)/Avalonia/Resources.Inputs.cache')" />
+  </Target>
+</Project>

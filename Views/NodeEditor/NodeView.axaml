@@ -1,0 +1,235 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ExlStoryLineEditor.ViewModels.NodeEditor"
+             xmlns:c="using:ExlStoryLineEditor.Converters"
+             x:Class="ExlStoryLineEditor.Views.NodeEditor.NodeView"
+             x:DataType="vm:NodeViewModel"
+             MinWidth="220">
+    <UserControl.Resources>
+        <c:NodeTypeBrushConverter x:Key="NodeTypeBrushConverter"/>
+        <c:BoolToBorderConverter x:Key="BoolToBorderConverter"/>
+        <c:AliyaVisibleConverter x:Key="AliyaVisibleConverter"/>
+        <c:HeartVisibleConverter x:Key="HeartVisibleConverter"/>
+        <c:BgmVisibleConverter x:Key="BgmVisibleConverter"/>
+        <c:WaitVisibleConverter x:Key="WaitVisibleConverter"/>
+        <c:WriteVarVisibleConverter x:Key="WriteVarVisibleConverter"/>
+        <c:ChoiceVisibleConverter x:Key="ChoiceVisibleConverter"/>
+        <c:IfVisibleConverter x:Key="IfVisibleConverter"/>
+    </UserControl.Resources>
+    <Design.DataContext>
+        <vm:NodeViewModel Type="AliyaMessage" Id="1"/>
+    </Design.DataContext>
+
+    <Grid Name="RootGrid" ColumnDefinitions="18,*,18">
+        <!-- 左边：输入端口列 -->
+        <Border Grid.Column="0" Background="Transparent">
+            <ItemsControl ItemsSource="{Binding Inputs}" VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel VerticalAlignment="Stretch"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Tag="{Binding}"
+                                Background="#FF62A4FF"
+                                BorderBrush="White" BorderThickness="1"
+                                CornerRadius="6" Width="12" Height="12"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="0,22,0,0"
+                                ToolTip.Tip="{Binding Title}"
+                                Cursor="Hand"
+                                PointerPressed="InputPort_PointerPressed"
+                                PointerReleased="InputPort_PointerReleased"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- 中间：节点主体 -->
+        <Border Grid.Column="1"
+                CornerRadius="8"
+                BorderBrush="{Binding IsSelected, Converter={StaticResource BoolToBorderConverter}}"
+                BorderThickness="2"
+                Background="#2D2F3A"
+                ClipToBounds="False">
+            <Grid RowDefinitions="Auto,Auto">
+                <!-- 标题栏（拖拽手柄） -->
+                <Border Name="TitleBar"
+                        Grid.Row="0"
+                        Background="{Binding Type, Converter={StaticResource NodeTypeBrushConverter}}"
+                        CornerRadius="8,8,0,0"
+                        Padding="10,6"
+                        Cursor="Hand">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding DisplayTitle}"
+                                   FontWeight="SemiBold"
+                                   Foreground="White"
+                                   FontSize="13"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Type}"
+                                   Foreground="White"
+                                   Opacity="0.85"
+                                   FontSize="10"
+                                   Margin="8,0,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- 主体属性编辑器：用 Grid RowSpacing 替代不存在的 StackPanel.Spacing -->
+                <Grid Grid.Row="1" Margin="8" RowSpacing="4">
+                    <Grid.Styles>
+                        <Style Selector="Grid > StackPanel">
+                            <Setter Property="Margin" Value="0,0,0,4"/>
+                        </Style>
+                    </Grid.Styles>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- AliyaMessage -->
+                    <StackPanel Grid.Row="0" IsVisible="{Binding Type, Converter={StaticResource AliyaVisibleConverter}}">
+                        <TextBlock Text="文本:" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding AliyaText, Mode=TwoWay}"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="60" FontSize="12"
+                                 Background="#22242E" Foreground="White"
+                                 BorderBrush="#404040"/>
+                    </StackPanel>
+
+                    <!-- SetHeartRate -->
+                    <StackPanel Grid.Row="1" IsVisible="{Binding Type, Converter={StaticResource HeartVisibleConverter}}">
+                        <TextBlock Text="基础心率:" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding SetHeartRateValue, Mode=TwoWay}"
+                                 Background="#22242E" Foreground="White"/>
+                    </StackPanel>
+
+                    <!-- ChangeBGM -->
+                    <StackPanel Grid.Row="2" IsVisible="{Binding Type, Converter={StaticResource BgmVisibleConverter}}">
+                        <TextBlock Text="BGM 名称:" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding ChangeBgmName, Mode=TwoWay}"
+                                 Background="#22242E" Foreground="White"/>
+                    </StackPanel>
+
+                    <!-- WaitTime -->
+                    <StackPanel Grid.Row="3" IsVisible="{Binding Type, Converter={StaticResource WaitVisibleConverter}}">
+                        <TextBlock Text="等待时间(秒):" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <TextBox Text="{Binding WaitTimeValue, Mode=TwoWay}"
+                                 Background="#22242E" Foreground="White"/>
+                    </StackPanel>
+
+                    <!-- WriteVariable -->
+                    <StackPanel Grid.Row="4" IsVisible="{Binding Type, Converter={StaticResource WriteVarVisibleConverter}}">
+                        <TextBlock Text="变量操作:" Foreground="#CCD" FontSize="11" Margin="0,0,0,2"/>
+                        <ItemsControl Name="WriteVarItems" ItemsSource="{Binding VariableOperations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,*,24" Margin="0,2">
+                                        <TextBox Grid.Column="0" Text="{Binding VariableName, Mode=TwoWay}"
+                                                 Background="#22242E" Foreground="White"
+                                                 Watermark="变量名"/>
+                                        <TextBox Grid.Column="1" Text="{Binding OperationExpression, Mode=TwoWay}"
+                                                 Background="#22242E" Foreground="White"
+                                                 Watermark="表达式" Margin="4,0,0,0"/>
+                                        <Button Grid.Column="2" Content="-"
+                                                Margin="4,0,0,0" Padding="2,0"
+                                                Command="{Binding $parent[ItemsControl].DataContext.RemoveVariableOpCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="＋ 添加操作"
+                                Command="{Binding AddVariableOpCommand}"
+                                HorizontalAlignment="Left" FontSize="11"
+                                Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <!-- PlayerChoice -->
+                    <StackPanel Grid.Row="5" IsVisible="{Binding Type, Converter={StaticResource ChoiceVisibleConverter}}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,2">
+                            <TextBlock Text="超时(秒):" Foreground="#CCD" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Text="{Binding TimeoutTime, Mode=TwoWay}"
+                                     Background="#22242E" Foreground="White"
+                                     Margin="4,0,0,0"/>
+                            <Button Grid.Column="2" Content="＋ 选项" Margin="4,0,0,0" FontSize="11"
+                                    Command="{Binding AddPlayerChoiceBranchCommand}"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding PlayerChoiceBranches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#22242E" CornerRadius="4" Padding="4" Margin="0,2">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="*,20" Margin="0,0,0,2">
+                                                <TextBlock Text="选项文本:" Foreground="#CCD" FontSize="10"/>
+                                                <Button Grid.Column="1" Content="-" Padding="2,0"
+                                                        Command="{Binding $parent[ItemsControl].DataContext.RemovePlayerChoiceBranchCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
+                                            <TextBox Text="{Binding ChoiceText, Mode=TwoWay}"
+                                                     Background="#2D2F3A" Foreground="White" Margin="0,0,0,2"/>
+                                            <TextBlock Text="条件:" Foreground="#CCD" FontSize="10" Margin="0,2,0,2"/>
+                                            <TextBox Text="{Binding ChoiceCondition, Mode=TwoWay}"
+                                                     Background="#2D2F3A" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- If -->
+                    <StackPanel Grid.Row="6" IsVisible="{Binding Type, Converter={StaticResource IfVisibleConverter}}">
+                        <Button Content="＋ 分支" FontSize="11" HorizontalAlignment="Left" Margin="0,0,0,4"
+                                Command="{Binding AddIfBranchCommand}"/>
+                        <ItemsControl ItemsSource="{Binding IfBranches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#22242E" CornerRadius="4" Padding="4" Margin="0,2">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="*,20" Margin="0,0,0,2">
+                                                <TextBlock Text="条件表达式:" Foreground="#CCD" FontSize="10"/>
+                                                <Button Grid.Column="1" Content="-" Padding="2,0"
+                                                        Command="{Binding $parent[ItemsControl].DataContext.RemoveIfBranchCommand}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
+                                            <TextBox Text="{Binding Condition, Mode=TwoWay}"
+                                                     Background="#2D2F3A" Foreground="White"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 右边：输出端口列 -->
+        <Border Grid.Column="2" Background="Transparent">
+            <ItemsControl ItemsSource="{Binding Outputs}" VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel VerticalAlignment="Stretch"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Tag="{Binding}"
+                                Background="#FFFF9F43"
+                                BorderBrush="White" BorderThickness="1"
+                                CornerRadius="6" Width="12" Height="12"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="0,22,0,0"
+                                ToolTip.Tip="{Binding Title}"
+                                Cursor="Hand"
+                                PointerPressed="OutputPort_PointerPressed"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+    </Grid>
+</UserControl>
